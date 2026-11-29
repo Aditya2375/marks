@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marks - turn a web page into numbered elements an agent can act on, measured</title>
+<meta name="description" content="A tiny HTML parser, indexer and simulator: pages become compact text with numbered interactive elements and stable ids. Scripted policies, no browser, no language model, every claim checked against a broken variant. Runs in the browser.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head-row">
+    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Marks</h1><p class="tag">numbered elements for browser agents, measured</p></div></div>
+    <nav>
+      <a href="#play" data-tab="play" class="tab on">Playground</a>
+      <a href="#results" data-tab="results" class="tab">Results</a>
+      <a href="#method" data-tab="method" class="tab">Method</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+  <section id="tab-play" class="panel">
+    <p class="lede">A browser agent has to turn a page into something a model can read and act on. The browser-use README shows the idea: the agent clicks element 41. <strong>Marks</strong> is a small original version of that step: it parses a page, keeps the visible interactive elements, names them, numbers them, and gives each a stable id. Pick a generated page, act on it by number or by id, or run a scripted policy and watch what happens when the page changes under it.</p>
+    <div class="ask-bar">
+      <select id="p-select" aria-label="page"></select>
+      <select id="s-select" aria-label="policy strategy"></select>
+      <div class="seg" role="group" aria-label="actions">
+        <button type="button" id="b-policy">Run the policy</button>
+        <button type="button" id="b-reset">Reset</button>
+      </div>
+      <label class="klabel"><input type="checkbox" id="c-ids" checked> show stable ids</label>
+    </div>
+    <div class="ask-bar">
+      <input type="text" id="cmd" aria-label="command" maxlength="120" placeholder="type 2 hello | check 3 | select 4 India | click 5 | click ~k3v2a.0">
+      <button type="button" id="b-send" class="btn">Send</button>
+      <span class="klabel" id="msg"></span>
+    </div>
+    <div class="chips" id="status"></div>
+    <div class="page-wrap wide-left">
+      <div>
+        <h3>What the agent sees</h3>
+        <pre class="md tall" id="snap"></pre>
+        <h3>Log</h3>
+        <pre class="md" id="log"></pre>
+      </div>
+      <div>
+        <h3>Page source</h3>
+        <pre class="md tall" id="source"></pre>
+        <p class="fine">The source is shown as text. Generated pages never run and are never inserted into this page.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-results" class="panel hidden">
+    <p class="lede">Every number below is computed in your browser from the same code the tests run in Node. Dev pages (four families) were used while building the indexer. The held-out pages use five different families and the dev rules were not tuned on them, but the first run on them found a real bug that is described on the Method tab. Noisy pages add traps and a cookie banner that appears after the first action. Each check is paired with a variant that switches a rule off.</p>
+    <div id="results"></div>
+  </section>
+
+  <section id="tab-method" class="panel hidden">
+    <dl class="method-dl">
+      <dt>No browser, no language model</dt><dd>Pages are generated HTML strings. A small parser builds a tree, a simulator handles typing, checking, selecting and clicking from data attributes, and a scripted policy reads only the text snapshot. It says nothing about how a model does, and it is not browser-use.</dd>
+      <dt>The indexer</dt><dd>It keeps native controls (links with an href, buttons, inputs, selects, textareas) and elements with an interactive role, a tabindex of 0 or more, an onclick or contenteditable. It drops anything hidden by a hidden attribute, an inline display:none or visibility:hidden, aria-hidden, or a hidden input. Names come from aria-label, aria-labelledby, a label for the id, a wrapping label, button text, value, alt, placeholder or title.</dd>
+      <dt>Stable ids</dt><dd>Each element gets a short hash of its role and name plus a counter for repeats of the same role and name. A number is a position and shifts when the page changes. An id is looked up in the live page, so it survives a cookie banner appearing above the form.</dd>
+      <dt>Truth</dt><dd>Every intended control carries a truth id and the intended name in data attributes that the indexer never reads. Recall, precision and names are measured against them. Traps (hidden buttons, aria-hidden dialogs, honeypots, lookalike spans) carry none.</dd>
+      <dt>What the held-out run found</dt><dd>The first held-out run gave 8 wrong names and 8 failed tasks: a select inside a wrapping label took all its option texts into the name. That was a real indexer bug. It is fixed, and a unit test locks the fix. The id uniqueness check also caught a weak hash that gave nearly every page duplicate ids. The same dev-first, held-out-second process applies: nothing else was tuned on held-out.</dd>
+      <dt>What is by construction</dt><dd>The shorter text is arithmetic. The positional strategy failing on pages that change is by design: the check is that stable ids and re-reading both succeed, at very different cost. Perfect scores on the clean sets say the generators and the indexer agree, and the switched-off variants show the checks can fail.</dd>
+      <dt>Limits</dt><dd>There is no layout engine, so opacity, off-screen and zero-size traps are listed (the Results tab shows 3 false positives per page on those). No iframes, shadow DOM, real CSS, scripts or events. Stable ids shift if an element with the same role and name appears earlier in the page. Pages are tiny and generated.</dd>
+    </dl>
+    <p class="fine">Inspired by browser-use (MIT, Gregor Zunic). Marks does not use its code and does not match its behaviour.</p>
+  </section>
+</main>
+<footer><div class="wrap">MIT licensed. Inspired by <a href="https://github.com/browser-use/browser-use">browser-use</a>. All pages are synthetic.</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

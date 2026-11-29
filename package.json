@@ -1,0 +1,16 @@
+{
+  "name": "marks",
+  "version": "1.0.0",
+  "description": "Turn a web page into compact text with numbered interactive elements and stable ids, and act on them safely. Tiny HTML parser, indexer and simulator checked against generated pages. No browser, no language model, zero runtime dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "make test",
+    "test:browser": "node tests/browser.mjs",
+    "serve": "python3 -m http.server 8000 --directory docs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}
