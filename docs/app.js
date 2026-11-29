@@ -106,7 +106,7 @@ function results() {
   const l = E.limits();
   out.push(...table("5. Known limit: traps that need a layout engine", ["Pages", "Intended controls", "Indexed correctly", "Indexed but not intended", "Missed"], [row([l.pages, l.truth, l.tp, l.fp, l.fn])],
     "Each page has an opacity:0 input, an off-screen link and a zero-size button. The indexer has no layout, so it lists all three. This is locked as a documented failure."));
-  into("#results", out);
+  into("#results-grid", out);
 }
 
 // ---------- routing: #play/<page>/<strategy>, #results, #method ----------

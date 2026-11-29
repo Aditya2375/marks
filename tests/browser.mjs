@@ -72,10 +72,10 @@ try {
 
   // results tab
   await page.click('[data-tab="results"]');
-  ok((await page.$$eval("#results table", (t) => t.length)) === 5, "results lists five tables");
-  const text = await page.textContent("#results");
+  ok((await page.$$eval("#results-grid table", (t) => t.length)) === 5, "results lists five tables");
+  const text = await page.textContent("#results-grid");
   ok(!/null|undefined|NaN/.test(text), "results contain no null, undefined or NaN");
-  const rows = await page.$$eval("#results table", (t) => t.map((x) => [...x.querySelectorAll("tbody tr")].map((r) => [...r.children].map((c) => c.textContent).join("|"))));
+  const rows = await page.$$eval("#results-grid table", (t) => t.map((x) => [...x.querySelectorAll("tbody tr")].map((r) => [...r.children].map((c) => c.textContent).join("|"))));
   ok(rows[0][0] === "Dev|indexer|32|296|296|0|0|0", "coverage dev row equals the Node numbers: " + rows[0][0]);
   ok(rows[0][4] === "All four|visibility rules off|144|1300|1300|357|0|0" && rows[0][5] === "All four|native controls only|144|1300|1220|0|80|0", "mutant rows equal the Node numbers: " + rows[0].slice(4).join(" ; "));
   ok(rows[1][0] === "Dev|32|1114|329|3.4x", "cost dev row equals the Node numbers: " + rows[1][0]);
@@ -90,7 +90,7 @@ try {
   await d.waitForSelector("#snap");
   ok((await d.$eval("#p-select", (e) => e.value)) === "hard:5400" && (await d.$eval("#s-select", (e) => e.value)) === "stable", "deep link selects page and strategy");
   await d.goto(base + "#results");
-  await d.waitForSelector("#tab-results:not(.hidden) #results table");
+  await d.waitForSelector("#tab-results:not(.hidden) #results-grid table");
   ok(true, "deep link /#results shows the results");
   await d.close();
 
@@ -117,6 +117,16 @@ try {
   await page.click('[data-tab="method"]');
   ok((await page.textContent("#tab-method")).includes("No browser, no language model"), "method tab states there is no browser and no language model");
 } finally {
+  // cold deep links must land at the top, with the first panel element below the sticky header, at phone widths too
+  for (const width of [1100, 390, 320]) for (const hash of ["#results", "#method"]) {
+    const cc = await browser.newPage({ viewport: { width, height: 800 } });
+    await cc.goto(base + hash);
+    await cc.waitForSelector(hash === "#results" ? "#tab-results:not(.hidden) table" : ".panel:not(.hidden)", { timeout: 60000 }); await cc.waitForTimeout(250);
+    const rr = await cc.evaluate(() => { const hd = document.querySelector("header").getBoundingClientRect().bottom, el = document.querySelector(".panel:not(.hidden)").firstElementChild.getBoundingClientRect(); return { y: Math.round(scrollY), hd: Math.round(hd), top: Math.round(el.top) }; });
+    ok(rr.y === 0 && rr.top >= rr.hd - 1, `cold ${hash} at ${width}px starts at the top, first panel element below the header: ${JSON.stringify(rr)}`);
+    await cc.close();
+  }
+
   await browser.close();
   server.close();
 }
