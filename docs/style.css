@@ -128,4 +128,6 @@ dl.cmds dd { margin: 2px 0 0; color: var(--muted, #475569); }
   .ask-bar select, .ask-bar input[type="text"] { min-width: 0; width: 100%; max-width: 100%; }
   .page-wrap > div { min-width: 0; }
   .ask-bar { margin: 12px 0; }
+  .ask-bar #cmd { flex: 1 1 140px; min-width: 140px; width: auto; }
+  .ask-bar #msg { flex-basis: 100%; }
 }

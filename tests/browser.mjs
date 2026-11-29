@@ -101,6 +101,17 @@ try {
     const o = await m.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
     ok(o.sw <= o.cw, `no horizontal overflow at 390px on ${hash}: ${o.sw} > ${o.cw}`);
   }
+  // after a policy run the status message must not squeeze the command box
+  for (const w of [390, 320]) {
+    await m.setViewportSize({ width: w, height: 800 });
+    await m.goto(base + "#play/login:101/stable"); await m.waitForSelector("#snap", { state: "attached" });
+    await m.click("#b-policy");
+    ok((await m.textContent("#msg")) === "the policy completed the task", `policy completes at ${w}px`);
+    const cw = await m.$eval("#cmd", (e) => e.getBoundingClientRect().width);
+    ok(cw >= 140, `command box stays usable after the policy message at ${w}px: ${Math.round(cw)}px`);
+    const o = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    ok(o <= 0, `no overflow after the policy run at ${w}px`);
+  }
   await m.close();
 
   await page.click('[data-tab="method"]');
