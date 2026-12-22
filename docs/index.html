@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marks - turn a web page into numbered elements an agent can act on, measured</title>
-<meta name="description" content="A tiny HTML parser, indexer and simulator: pages become compact text with numbered interactive elements and stable ids. Scripted policies, no browser, no language model, every claim checked against a broken variant. Runs in the browser.">
+<title>Marks — turning a page into things an agent can act on</title>
+<meta name="description" content="A tiny HTML parser, indexer and simulator that turns a page into compact text with numbered interactive elements and stable ids, so a program can act on element 4 or on a stable name. A scripted policy fills forms through it, with a variant that breaks each rule on purpose. No browser, no model, runs in the browser.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="wrap head-row">
-    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Marks</h1><p class="tag">numbered elements for browser agents, measured</p></div></div>
+    <a class="brand" href="#play"><span class="mark">Marks</span><span class="tag">a page an agent can act on, measured</span></a>
     <nav>
       <a href="#play" data-tab="play" class="tab on">Playground</a>
       <a href="#results" data-tab="results" class="tab">Results</a>
@@ -19,34 +22,64 @@
     </nav>
   </div>
 </header>
+
+<section class="hero wrap">
+  <p class="kicker">7 elements · 285 characters · 4 actions · 0 wrong-element actions</p>
+  <h1>A page becomes<br><em>seven numbered things.</em></h1>
+  <p class="sub">A browser agent cannot see a page. It gets whatever text a program hands it, and it has to act on
+  that text. Marks is the handoff: it parses a page, keeps the visible interactive elements, names them, numbers
+  them, and gives each a stable id that survives the page changing under it. Then a scripted policy fills a form
+  through that view, and the page reports every action, every character it had to read, and any action that
+  landed on the wrong element.</p>
+  <div class="proof">
+    <div class="proof__cell">
+      <span class="proof__label">elements indexed</span>
+      <strong>7</strong>
+      <span class="proof__note">visible and interactive</span>
+    </div>
+    <div class="proof__cell">
+      <span class="proof__label">characters read</span>
+      <strong>285</strong>
+      <span class="proof__note">not the whole document</span>
+    </div>
+    <div class="proof__cell">
+      <span class="proof__label">wrong-element actions</span>
+      <strong>0</strong>
+      <span class="proof__note">across 4 actions</span>
+    </div>
+    <p class="proof__cap">The default page, the positional policy, one run: it reads the index, types, selects,
+    ticks a box and submits. Switch to the stable-id strategy and the same run survives a page that renumbers
+    itself; leave numbers and it does not.</p>
+  </div>
+</section>
+
 <main class="wrap">
 
   <section id="tab-play" class="panel">
-    <p class="lede">A browser agent has to turn a page into something a model can read and act on. The browser-use README shows the idea: the agent clicks element 41. <strong>Marks</strong> is a small original version of that step: it parses a page, keeps the visible interactive elements, names them, numbers them, and gives each a stable id. Pick a generated page, act on it by number or by id, or run a scripted policy and watch what happens when the page changes under it.</p>
-    <div class="ask-bar">
-      <select id="p-select" aria-label="page"></select>
-      <select id="s-select" aria-label="policy strategy"></select>
-      <div class="seg" role="group" aria-label="actions">
-        <button type="button" id="b-policy">Run the policy</button>
-        <button type="button" id="b-reset">Reset</button>
+    <div class="deck">
+      <label class="ctl"><span>page</span><select id="p-select" aria-label="page"></select></label>
+      <label class="ctl"><span>policy</span><select id="s-select" aria-label="policy strategy"></select></label>
+      <div class="ctl ctl--actions">
+        <span>run</span>
+        <div class="btns"><button type="button" id="b-policy">Run the policy</button><button type="button" id="b-reset">Reset</button></div>
       </div>
-      <label class="klabel"><input type="checkbox" id="c-ids" checked> show stable ids</label>
+      <label class="ctl ctl--check"><span>ids</span><input type="checkbox" id="c-ids" checked> <em>show stable ids</em></label>
     </div>
-    <div class="ask-bar">
+    <div class="cmdrow">
       <input type="text" id="cmd" aria-label="command" maxlength="120" placeholder="type 2 hello | check 3 | select 4 India | click 5 | click ~k3v2a.0">
       <button type="button" id="b-send" class="btn">Send</button>
-      <span class="klabel" id="msg"></span>
+      <span class="msg" id="msg"></span>
     </div>
     <div class="chips" id="status"></div>
-    <div class="page-wrap wide-left">
-      <div>
-        <h3>What the agent sees</h3>
+    <div class="panes">
+      <div class="pane">
+        <div class="pane__bar"><span>what the agent sees</span><span>the index</span></div>
         <pre class="md tall" id="snap"></pre>
-        <h3>Log</h3>
+        <div class="pane__bar pane__bar--sub"><span>log</span><span>one line per action</span></div>
         <pre class="md" id="log"></pre>
       </div>
-      <div>
-        <h3>Page source</h3>
+      <div class="pane">
+        <div class="pane__bar"><span>page source</span><span>text only</span></div>
         <pre class="md tall" id="source"></pre>
         <p class="fine">The source is shown as text. Generated pages never run and are never inserted into this page.</p>
       </div>
@@ -54,7 +87,6 @@
   </section>
 
   <section id="tab-results" class="panel hidden">
-    <p class="lede">Every number below is computed in your browser from the same code the tests run in Node. Dev pages (four families) were used while building the indexer. The held-out pages use five different families and the dev rules were not tuned on them, but the first run on them found a real bug that is described on the Method tab. Noisy pages add traps and a cookie banner that appears after the first action. Each check is paired with a variant that switches a rule off.</p>
     <div id="results-grid"></div>
   </section>
 
@@ -71,7 +103,12 @@
     <p class="fine">Inspired by browser-use (MIT, Gregor Zunic). Marks does not use its code and does not match its behaviour.</p>
   </section>
 </main>
-<footer><div class="wrap">MIT licensed. Inspired by <a href="https://github.com/browser-use/browser-use">browser-use</a>. All pages are synthetic.</div></footer>
+
+<footer class="wrap foot">
+  <span>MIT · Aditya Kulkarni</span>
+  <a href="https://github.com/Aditya2375/marks">source and tests ↗</a>
+</footer>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>
